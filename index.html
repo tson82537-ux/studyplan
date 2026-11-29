@@ -201,6 +201,35 @@ button.danger:disabled{opacity:.45;cursor:not-allowed}
 .fbk{font-weight:600}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .fbk,:root:not([data-theme="light"]) .fbk b,:root:not([data-theme="light"]) textarea[data-fb]{color:#ff8a8a}}
 :root[data-theme="dark"] .fbk,:root[data-theme="dark"] .fbk b,:root[data-theme="dark"] textarea[data-fb]{color:#ff8a8a}
+
+/* ===== Đăng nhập / Đăng ký: thẻ gọn, căn giữa, dễ bấm trên điện thoại ===== */
+.acct.auth{max-width:460px;margin-left:auto;margin-right:auto;padding:20px 18px 18px}
+.acct.auth>h2{display:none}
+.acct.auth #authForm,.acct.auth #regForm{display:grid;grid-template-columns:1fr;gap:12px;margin:0}
+.acct.auth #authForm>div,.acct.auth #regForm>div{min-width:0}
+.acct.auth label{font-size:.88rem;font-weight:600;color:var(--ink);margin-bottom:5px}
+.acct.auth input,.acct.auth select{min-height:50px;border-radius:12px;font-size:1rem;padding:10px 14px}
+.acct.auth .pw input{padding-right:54px}
+.acct.auth .pw .eye{width:50px}
+.acct.auth #regTitle{margin:0;text-align:center;font-size:1.15rem}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--accbg);border:2px solid var(--line);border-radius:14px}
+.seg.seg3{grid-template-columns:repeat(3,1fr)}
+.seg button{min-height:42px;padding:6px 8px;border:2px solid transparent;border-radius:10px;background:transparent;color:var(--mut);font-weight:700;font-size:.95rem;box-shadow:none}
+.seg button[aria-selected=true]{background:var(--card);color:var(--ink);border-color:var(--ink)}
+button.big{width:100%;min-height:52px;font-size:1.05rem;border-radius:12px}
+button.linkbtn{background:none;border:0;color:var(--acc);text-decoration:underline;text-underline-offset:3px;font-weight:600;min-height:44px;justify-self:center;padding:4px 10px}
+.acct.auth .msg{text-align:center}
+.expbox{border:2px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 14px;background:var(--bg)}
+.expbox>summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:center}
+.exgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 4px}
+@media (max-width:520px){
+  .head{flex-direction:column;justify-content:center;text-align:center;gap:10px}
+  .head-t{flex:none;width:100%}
+  .avatar{width:104px;height:104px;margin:0 auto}
+  .tabs{justify-content:center}
+  .acct.auth{padding:18px 14px 14px;max-width:none}
+  .exgrid{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
@@ -226,17 +255,19 @@ button.danger:disabled{opacity:.45;cursor:not-allowed}
   <p class="hint" id="aLoad" hidden>Đang tải thông tin tài khoản…</p>
   <div id="aOut">
     <form id="authForm" novalidate>
+      <div class="seg" role="group" aria-label="Chọn đăng nhập hoặc đăng ký"><button type="button" aria-selected="true" id="aSegLogin">Đăng nhập</button><button type="button" aria-selected="false" id="aShowReg">Đăng ký</button></div>
       <div><label for="aUser">Gmail hoặc tên đăng nhập</label><input id="aUser" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="60" placeholder="vd: ban@gmail.com"></div>
       <div><label for="aPass">Mật khẩu</label><div class="pw"><input id="aPass" type="password" autocomplete="current-password" maxlength="64"><button type="button" class="eye" aria-label="Hiện mật khẩu" aria-pressed="false"><svg class="i-on" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="i-off" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M3 3l18 18"/><path d="M10.6 5.1A10.5 10.5 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6A17 17 0 0 0 2 12s3.6 7 10 7c1.8 0 3.4-.5 4.8-1.2"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button></div></div>
-      <button type="submit" id="aLogin">Đăng nhập</button>
-      <button type="button" class="ghost" id="aShowReg">Đăng ký mới</button>
-      <button type="button" class="ghost" id="aForgot">Quên mật khẩu</button>
+      <button type="submit" id="aLogin" class="big">Đăng nhập</button>
+      <button type="button" class="linkbtn" id="aForgot">Quên mật khẩu?</button>
     </form>
   </div>
   <form id="regForm" hidden novalidate>
-    <h3 class="full" id="regTitle">Đăng ký tài khoản mới</h3>
-    <div class="full"><label for="rRole">Bạn là</label>
-      <select id="rRole"><option value="hs">Học sinh</option><option value="ph">Phụ huynh</option><option value="gv">Giáo viên</option></select></div>
+    <div class="full acc-only"><div class="seg" role="group" aria-label="Chọn đăng nhập hoặc đăng ký"><button type="button" aria-selected="false" id="rBack">Đăng nhập</button><button type="button" aria-selected="true" id="rSegReg">Đăng ký</button></div></div>
+    <h3 class="full" id="regTitle" hidden>Hoàn tất hồ sơ</h3>
+    <div class="full"><label id="rRoleLbl">Bạn là</label>
+      <div class="seg seg3" id="rRoleSeg" role="group" aria-labelledby="rRoleLbl"><button type="button" data-v="hs" aria-selected="true">Học sinh</button><button type="button" data-v="ph" aria-selected="false">Phụ huynh</button><button type="button" data-v="gv" aria-selected="false">Giáo viên</button></div>
+      <select id="rRole" hidden aria-hidden="true" tabindex="-1"><option value="hs">Học sinh</option><option value="ph">Phụ huynh</option><option value="gv">Giáo viên</option></select></div>
     <div class="full"><label for="rName">Họ và tên</label><input id="rName" maxlength="40" autocomplete="name" placeholder="Ví dụ: Nguyễn Gia Hân"></div>
     <div class="acc-only"><label for="rUser">Gmail (hoặc tên đăng nhập không dấu)</label><input id="rUser" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="60"></div>
     <div class="acc-only"><label for="rPass">Mật khẩu (ít nhất 6 ký tự)</label><div class="pw"><input id="rPass" type="password" autocomplete="new-password" maxlength="64"><button type="button" class="eye" aria-label="Hiện mật khẩu" aria-pressed="false"><svg class="i-on" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="i-off" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M3 3l18 18"/><path d="M10.6 5.1A10.5 10.5 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6A17 17 0 0 0 2 12s3.6 7 10 7c1.8 0 3.4-.5 4.8-1.2"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button></div></div>
@@ -245,7 +276,7 @@ button.danger:disabled{opacity:.45;cursor:not-allowed}
     <div data-role="gv"><label for="rCname">Tên lớp đầu tiên (không bắt buộc)</label><input id="rCname" maxlength="30" placeholder="Ví dụ: 8A"></div>
     <div data-role="gv"><label for="rCsub">Môn dạy (không bắt buộc)</label><input id="rCsub" maxlength="30" list="subjList" placeholder="Ví dụ: Tin học"></div>
     <div class="full" data-role="gv"><label for="rGkey">Mã giáo viên (do nhà trường cấp)</label><input id="rGkey" maxlength="40" autocomplete="off" spellcheck="false"></div>
-    <div class="full row" style="margin:0"><button type="submit" id="regGo">Tạo tài khoản</button><button type="button" class="ghost" id="rBack">Quay lại đăng nhập</button></div>
+    <div class="full"><button type="submit" id="regGo" class="big">Tạo tài khoản</button></div>
   </form>
   <div id="aIn" class="who" hidden>
     <span>Đang đăng nhập:</span><b id="aName"></b>
@@ -323,6 +354,13 @@ button.danger:disabled{opacity:.45;cursor:not-allowed}
   </div>
   <section class="panel" id="tcSub">
     <h2>Bài nộp của học sinh</h2>
+    <details class="expbox" id="exBox">
+      <summary>📊 Xuất Excel bài nộp theo ngày</summary>
+      <div class="exgrid"><div><label for="exFrom">Từ ngày</label><input id="exFrom" type="date"></div><div><label for="exTo">Đến ngày</label><input id="exTo" type="date"></div></div>
+      <div class="row"><button type="button" class="ghost" data-ex="0">Hôm nay</button><button type="button" class="ghost" data-ex="6">7 ngày qua</button><button type="button" class="ghost" data-ex="m">Tháng này</button></div>
+      <p class="sub" style="margin:2px 0 10px;font-size:.88rem">Lọc theo ngày học sinh nộp và theo lớp đang chọn ở ô "Đang xem". File gồm: danh sách bài nộp (ngày, giờ nộp, đúng hạn hay trễ), tổng hợp từng ngày, tổng quan các bài giao và một trang riêng cho mỗi bài giao (ai đã nộp, nộp lúc nào, ai chưa nộp).</p>
+      <button type="button" id="exGo">Xuất file Excel</button>
+    </details>
     <label for="tcFilter">Hiển thị</label>
     <select id="tcFilter" style="max-width:240px"><option value="new">Chỉ bài chờ xem</option><option value="ok">Đã xem – đạt</option><option value="all">Tất cả bài nộp</option></select>
     <div id="tcBulk" class="bulk" hidden></div>
@@ -352,7 +390,7 @@ button.danger:disabled{opacity:.45;cursor:not-allowed}
       <button type="button" class="ghost" id="tcNext">Tuần sau ›</button>
       <button type="button" class="ghost" id="tcRefresh">Làm mới</button>
       <button type="button" class="ghost" id="tcCopyCodes">Sao chép mã HS</button>
-      <button type="button" class="ghost" id="tcExport">Xuất file mã HS</button>
+      <button type="button" class="ghost" id="tcExport">Xuất Excel mã HS</button>
     </div>
     <div id="tcStuList"></div>
     <div id="tcDetail" style="margin-top:14px"></div>
@@ -816,8 +854,10 @@ try{
   const curIds=()=>mySubs.slice(0,20).map(s=>s.id);
 
   /* ---------- khung tài khoản ---------- */
+  function syncRoleSeg(){document.querySelectorAll('#rRoleSeg button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===g('rRole').value?'true':'false'))}
+  document.querySelectorAll('#rRoleSeg button').forEach(b=>b.onclick=()=>{g('rRole').value=b.dataset.v;roleFields()});
   function roleFields(){
-    const r=g('rRole').value;
+    const r=g('rRole').value;syncRoleSeg();
     document.querySelectorAll('#regForm [data-role]').forEach(x=>{x.hidden=x.dataset.role!==r});
   }
   g('rRole').onchange=roleFields;
@@ -829,7 +869,8 @@ try{
     g('aIn').hidden=!(user&&profile);
     g('aLoad').hidden=!(user&&!ready);
     document.querySelectorAll('#regForm .acc-only').forEach(x=>{x.hidden=!!user});
-    g('regTitle').textContent=user?'Hoàn tất hồ sơ':'Đăng ký tài khoản mới';
+    g('regTitle').hidden=!user;g('regTitle').textContent='Hoàn tất hồ sơ';
+    g('acct').classList.toggle('auth',!(user&&profile));
     g('regGo').textContent=user?'Lưu hồ sơ':'Tạo tài khoản';
     g('rBack').hidden=!!user;
     roleFields();
@@ -1175,7 +1216,7 @@ try{
       const b=F.writeBatch(db);
       const fl=putFiles(b,'imgs',files,base,{sid:user.uid,teacherUids:tu});
       L.forEach(c=>b.set(F.doc(col('subs')),{sid:user.uid,name:profile.name,teacherUid:c.teacherUid,classCode:c.code,className:c.name,subject:c.subject||'',
-        taskId:t?t.id:0,taskName:t?t.ten:'(Việc khác)',mon:t?t.mon:'',taskDate:t?t.ngay:'',note,
+        taskId:t?t.id:0,gid:(t&&t.gid)||'',taskName:t?t.ten:'(Việc khác)',mon:t?t.mon:'',taskDate:t?t.ngay:'',note,
         n:files.length,imgIds:fl.map(m=>m.id),fl,status:'new',feedback:'',at:now}));
       await b.commit();
       files=[];drawPrev();g('subNote').value='';
@@ -1187,7 +1228,8 @@ try{
   function drawSubs(){
     const el=g('subList');
     if(role!=='hs'){el.innerHTML='';return}
-    el.innerHTML=(mySubs.length?'<h3 style="margin:16px 0 0">Bài đã nộp</h3>':'')+mySubs.map(s=>`<div class="card2" data-id="${E(s.id)}">
+    const vis=mySubs.filter(s=>!s.sdel),seen=vis.filter(s=>s.status!=='new').length;
+    el.innerHTML=(vis.length?'<div class="row" style="align-items:center;justify-content:space-between;margin:16px 0 0"><h3 style="margin:0">Bài đã nộp</h3>'+(seen?'<button type="button" class="ghost" data-a="clean">Dọn '+seen+' bài đã xem</button>':'')+'</div>':'')+vis.map(s=>`<div class="card2" data-id="${E(s.id)}">
       <div><span class="bd ${E(s.status)}">${E(STL[s.status]||s.status)}</span> <b>${E(s.taskName)}</b></div>
       <div class="sub" style="margin:2px 0">${fmt(s.at)} · ${+s.n||0} file${toLbl(s)}</div>
       ${fileBtns(s.fl)}
@@ -1195,14 +1237,21 @@ try{
       ${s.note?`<div>Ghi chú: ${E(s.note)}</div>`:''}
       ${s.feedback?`<div class="note fbk" style="margin-top:8px"><b>Giáo viên nhận xét:</b> ${E(s.feedback)}</div>`:''}
       ${(s.fbFiles&&s.fbFiles.length)?`<div class="sub" style="margin:8px 0 0">File giáo viên gửi kèm nhận xét:</div>${fileBtns(s.fbFiles)}`:''}
-      ${s.status==='new'?'<div class="row"><button type="button" class="ghost" data-a="del">Xóa bài nộp</button></div>':''}</div>`).join('');
+      <div class="row"><button type="button" class="ghost" data-a="del">Xóa khỏi danh sách của tôi</button></div></div>`).join('');
   }
+  /* Xóa bài nộp = chỉ ẩn khỏi danh sách của học sinh; giáo viên vẫn giữ nguyên bài nộp và file */
   g('subList').addEventListener('click',async e=>{
-    const b=e.target.closest('button[data-a="del"]');if(!b)return;
-    const s=mySubs.find(x=>x.id===b.closest('.card2').dataset.id);if(!s)return;
-    if(!confirm('Xóa bài nộp này?'))return;
-    try{const keep=new Set(mySubs.filter(x=>x.id!==s.id).flatMap(chunkIds));const w=F.writeBatch(db);chunkIds(s).forEach(i=>{if(!keep.has(i))w.delete(dref('imgs',i))});w.delete(dref('subs',s.id));await w.commit();if(s.taskId&&!mySubs.some(x=>x.id!==s.id&&x.taskId===s.taskId))markDone(s.taskId,false)}
-    catch(err){say('msgS',viErr(err))}
+    const b=e.target.closest('button[data-a="del"],button[data-a="clean"]');if(!b)return;
+    try{
+      if(b.dataset.a==='clean'){
+        const L=mySubs.filter(s=>!s.sdel&&s.status!=='new').slice(0,400);if(!L.length)return;
+        if(!confirm('Xóa '+L.length+' bài giáo viên đã xem khỏi danh sách của bạn?\nGiáo viên vẫn giữ các bài này.'))return;
+        const w=F.writeBatch(db);L.forEach(s=>w.update(dref('subs',s.id),{sdel:true}));await w.commit();return;
+      }
+      const s=mySubs.find(x=>x.id===b.closest('.card2').dataset.id);if(!s)return;
+      if(!confirm('Xóa bài này khỏi danh sách của bạn?\nGiáo viên vẫn giữ bài nộp của bạn.'))return;
+      await F.updateDoc(dref('subs',s.id),{sdel:true});
+    }catch(err){say('msgS',viErr(err))}
   });
 
   /* ================= GIÁO VIÊN ================= */
@@ -1387,6 +1436,7 @@ try{
     const nNew=tSubs.filter(s=>s.status==='new'&&inCls(s)).length;
     g('tcTabSub').textContent='Bài nộp'+(nNew?' ('+nNew+')':'');
     drawClsList();drawInbox();drawStudents();drawAsg();
+    if(!g('exTo').value){g('exTo').value=iso(new Date());g('exFrom').value=iso(addDays(new Date(),-6))}
   }
   function monOf(sub){const s=(sub||'').toLowerCase();
     if(/toán/.test(s))return 'Toán';if(/văn/.test(s))return 'Ngữ văn';if(/anh/.test(s))return 'Tiếng Anh';if(/tin/.test(s))return 'Tin học';
@@ -1451,11 +1501,225 @@ try{
   }
   g('tcCopyCodes').onclick=()=>{const r=codeText();if(!r.n){say('msgT','Chưa có mã học sinh nào. Học sinh cần mở trang Lập kế hoạch một lần, rồi bấm Làm mới.');return}
     copy(r.text,'msgT');};
-  g('tcExport').onclick=()=>{const r=codeText();if(!r.n){say('msgT','Chưa có mã học sinh nào. Học sinh cần mở trang Lập kế hoạch một lần, rồi bấm Làm mới.');return}
-    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+r.text],{type:'text/plain;charset=utf-8'}));
-    const c=tCls.find(x=>x.code===curCls);a.download='ma-hoc-sinh'+(c?'-'+c.name.replace(/[^\w-]+/g,''):'')+'.txt';
-    document.body.appendChild(a);a.click();a.remove();
-    say('msgT','Đã xuất '+r.n+'/'+r.all+' học sinh.'+(r.n<r.all?' Số còn lại chưa có mã vì em chưa mở lại app.':''),1);};
+/* ===== Bộ tạo file Excel (.xlsx) có kẻ bảng – không cần thư viện ngoài ===== */
+const XL=(()=>{
+  const enc=new TextEncoder();
+  const crcT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+  const crc32=u=>{let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=crcT[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+  function zip(files){ /* files: [{name,data:string}] – lưu không nén */
+    const parts=[],cen=[];let off=0;
+    const u16=n=>[n&255,(n>>8)&255],u32=n=>[n&255,(n>>>8)&255,(n>>>16)&255,(n>>>24)&255];
+    files.forEach(f=>{
+      const nm=enc.encode(f.name),d=enc.encode(f.data),crc=crc32(d);
+      const lh=Uint8Array.from([0x50,0x4b,3,4,...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(d.length),...u32(d.length),...u16(nm.length),...u16(0)]);
+      parts.push(lh,nm,d);
+      cen.push(Uint8Array.from([0x50,0x4b,1,2,...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(d.length),...u32(d.length),...u16(nm.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]),nm);
+      off+=lh.length+nm.length+d.length;
+    });
+    let cl=0;cen.forEach(c=>cl+=c.length);
+    const end=Uint8Array.from([0x50,0x4b,5,6,...u16(0),...u16(0),...u16(files.length),...u16(files.length),...u32(cl),...u32(off),...u16(0)]);
+    return new Blob([...parts,...cen,end],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  }
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'');
+  const colName=i=>{let s='';i++;while(i>0){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s};
+  const serial=d=>25569+(d.getTime()-d.getTimezoneOffset()*60000)/86400000;
+  const NUMFMT={date:164,time:165,datetime:166};
+  /* ---- kiểu ô: đăng ký động ---- */
+  const FONTS=[ /* 0 */'<font><sz val="11"/><color rgb="FF241A4D"/><name val="Calibri"/></font>',
+    /* 1 đậm */'<font><b/><sz val="11"/><color rgb="FF241A4D"/><name val="Calibri"/></font>',
+    /* 2 header */'<font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>',
+    /* 3 tiêu đề */'<font><b/><sz val="16"/><color rgb="FF5B3FD6"/><name val="Calibri"/></font>',
+    /* 4 ghi chú */'<font><i/><sz val="10"/><color rgb="FF5F5890"/><name val="Calibri"/></font>',
+    /* 5 đỏ */'<font><b/><sz val="11"/><color rgb="FFC0213F"/><name val="Calibri"/></font>',
+    /* 6 xanh */'<font><b/><sz val="11"/><color rgb="FF12805A"/><name val="Calibri"/></font>',
+    /* 7 mã */'<font><b/><sz val="12"/><color rgb="FF5B3FD6"/><name val="Consolas"/></font>'];
+  const FILLS=['<fill><patternFill patternType="none"/></fill>','<fill><patternFill patternType="gray125"/></fill>',
+    '<fill><patternFill patternType="solid"><fgColor rgb="FF5B3FD6"/><bgColor indexed="64"/></patternFill></fill>',
+    '<fill><patternFill patternType="solid"><fgColor rgb="FFF3F0FF"/><bgColor indexed="64"/></patternFill></fill>',
+    '<fill><patternFill patternType="solid"><fgColor rgb="FFE9E3FF"/><bgColor indexed="64"/></patternFill></fill>'];
+  const side='<left style="thin"><color rgb="FFB9AEE6"/></left><right style="thin"><color rgb="FFB9AEE6"/></right><top style="thin"><color rgb="FFB9AEE6"/></top><bottom style="thin"><color rgb="FFB9AEE6"/></bottom><diagonal/>';
+  const BORDERS=['<border><left/><right/><top/><bottom/><diagonal/></border>','<border>'+side+'</border>'];
+  const FONT={n:0,b:1,h:2,t:3,i:4,red:5,grn:6,code:7},FILL={none:0,head:2,alt:3,sum:4};
+  function Book(){
+    const xfs=['<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'],xfKey={};
+    /* s: {f:'n'|'b'|'h'|'t'|'i'|'red'|'grn'|'code', fill:'none'|'head'|'alt'|'sum', bd:1, al:'l'|'c'|'r', fmt:'date'|'time'|'datetime', wrap:1} */
+    const style=s=>{
+      if(!s)return 0;const k=JSON.stringify(s);if(xfKey[k]!==undefined)return xfKey[k];
+      const nf=s.fmt?NUMFMT[s.fmt]:0,al=s.al==='c'?'center':s.al==='r'?'right':'left';
+      xfs.push(`<xf numFmtId="${nf}" fontId="${FONT[s.f||'n']}" fillId="${FILL[s.fill||'none']}" borderId="${s.bd?1:0}" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="${al}" vertical="center"${s.wrap?' wrapText="1"':''}/></xf>`);
+      return xfKey[k]=xfs.length-1;
+    };
+    const sheets=[];
+    return{
+      style,
+      /* sheet: {name, cols:[width], rows:[{h:height, cells:[{v,s}|v|null]}], merges:['A1:F1'], freeze:rowsFrozen, filter:'A4:F10', landscape:1} */
+      add(sh){sheets.push(sh)},
+      blob(){
+        const used=new Set();
+        const names=sheets.map((s,i)=>{let n=String(s.name||'Sheet'+(i+1)).replace(/[\[\]:*?\/\\]/g,' ').trim().slice(0,31)||'Sheet'+(i+1),b=n,k=2;while(used.has(n.toLowerCase())){n=b.slice(0,28)+' '+(k++)}used.add(n.toLowerCase());return n});
+        const sx=sheets.map(sh=>{
+          let maxC=0;
+          const rows=sh.rows.map((r,ri)=>{
+            const cells=(r.cells||[]).map((c,ci)=>{
+              if(c===null||c===undefined)return'';
+              const o=(typeof c==='object'&&!(c instanceof Date))?c:{v:c};
+              maxC=Math.max(maxC,ci+1);
+              const ref=colName(ci)+(ri+1),sid=typeof o.s==="number"?o.s:style(o.s),sa=sid?` s="${sid}"`:"";
+              const v=o.v;
+              if(v===null||v===undefined||v==='')return sid?`<c r="${ref}"${sa}/>`:'';
+              if(v instanceof Date)return`<c r="${ref}"${sa}><v>${serial(v)}</v></c>`;
+              if(typeof v==='number'&&isFinite(v))return`<c r="${ref}"${sa}><v>${v}</v></c>`;
+              return`<c r="${ref}"${sa} t="inlineStr"><is><t xml:space="preserve">${esc(v)}</t></is></c>`;
+            }).join('');
+            return`<row r="${ri+1}"${r.h?` ht="${r.h}" customHeight="1"`:''}>${cells}</row>`;
+          }).join('');
+          const cols=(sh.cols||[]).length?'<cols>'+sh.cols.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')+'</cols>':'';
+          const fz=sh.freeze?`<pane ySplit="${sh.freeze}" topLeftCell="A${sh.freeze+1}" activePane="bottomLeft" state="frozen"/>`:'';
+          const mg=(sh.merges||[]).length?`<mergeCells count="${sh.merges.length}">${sh.merges.map(m=>`<mergeCell ref="${m}"/>`).join('')}</mergeCells>`:'';
+          const af=sh.filter?`<autoFilter ref="${sh.filter}"/>`:'';
+          return'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>'+
+            `<sheetViews><sheetView workbookViewId="0" showGridLines="0">${fz}</sheetView></sheetViews><sheetFormatPr defaultRowHeight="20"/>${cols}<sheetData>${rows}</sheetData>${af}${mg}`+
+            `<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="${sh.landscape?'landscape':'portrait'}" fitToWidth="1" fitToHeight="0"/></worksheet>`;
+        });
+        const styles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+
+          '<numFmts count="3"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/><numFmt numFmtId="165" formatCode="hh:mm"/><numFmt numFmtId="166" formatCode="dd/mm/yyyy hh:mm"/></numFmts>'+
+          `<fonts count="${FONTS.length}">${FONTS.join('')}</fonts><fills count="${FILLS.length}">${FILLS.join('')}</fills><borders count="${BORDERS.length}">${BORDERS.join('')}</borders>`+
+          `<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${xfs.length}">${xfs.join('')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+        const dn=sheets.map((s,i)=>s.filter?`<definedName name="_xlnm._FilterDatabase" localSheetId="${i}" hidden="1">'${names[i].replace(/'/g,"''")}'!${s.filter.replace(/([A-Z]+)(\d+)/g,'$$$1$$$2')}</definedName>`:'').join('');
+        const wb='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView/></bookViews><sheets>'+
+          names.map((n,i)=>`<sheet name="${esc(n)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')+'</sheets>'+(dn?`<definedNames>${dn}</definedNames>`:'')+'</workbook>';
+        const rel='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
+          sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')+
+          `<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`;
+        const ct='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+
+          sheets.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')+'</Types>';
+        const root='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>';
+        return zip([{name:'[Content_Types].xml',data:ct},{name:'_rels/.rels',data:root},{name:'xl/workbook.xml',data:wb},{name:'xl/_rels/workbook.xml.rels',data:rel},{name:'xl/styles.xml',data:styles},...sx.map((x,i)=>({name:`xl/worksheets/sheet${i+1}.xml`,data:x}))]);
+      }
+    };
+  }
+  return{Book,colName};
+})();
+
+  /* ================= XUẤT EXCEL ================= */
+  const fmtFull=d=>pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear()+' '+pad(d.getHours())+':'+pad(d.getMinutes());
+  const fileSlug=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').replace(/[^\w-]+/g,'-').replace(/^-+|-+$/g,'')||'file';
+  const vnKey=n=>{const p=String(n||'').trim().split(/\s+/);return p[p.length-1]+' '+p.join(' ')};
+  const byName=(a,b)=>vnKey(a.name).localeCompare(vnKey(b.name),'vi');
+  const dayDiff=(a,b)=>{const p=s=>{const x=s.split('-').map(Number);return Date.UTC(x[0],x[1]-1,x[2])};return Math.round((p(a)-p(b))/864e5)};
+  function saveXlsx(bk,name){
+    const url=URL.createObjectURL(bk.blob()),a=document.createElement('a');
+    a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+  }
+  /* o: {name,title,sub,heads,widths,aligns,rows,foot,landscape}; ô = giá trị hoặc {v,f,al,fmt} */
+  function mkSheet(bk,o){
+    const S=bk.style,last=XL.colName(o.heads.length-1),HS=S({f:'h',fill:'head',bd:1,al:'c',wrap:1});
+    const tw=o.widths.reduce((a,b)=>a+b,0),subLines=Math.max(1,Math.ceil(String(o.sub||'').length/(tw*1.05)));
+    const rows=[{h:32,cells:[{v:o.title,s:S({f:'t'})}]},{h:Math.max(20,subLines*15+6),cells:[{v:o.sub,s:S({f:'i',wrap:1})}]},{h:8,cells:[]},{h:32,cells:o.heads.map(v=>({v,s:HS}))}];
+    o.rows.forEach((r,i)=>{
+      const fill=i%2?'alt':'none';let lines=1;
+      const cells=r.map((c,ci)=>{
+        const x=(c&&typeof c==='object'&&!(c instanceof Date))?c:{v:c};
+        if(typeof x.v==='string'){const w=Math.max(4,(o.widths[ci]||12)-1.5);lines=Math.max(lines,x.v.split('\n').reduce((n,t)=>n+Math.max(1,Math.ceil(t.length/w)),0))}
+        return{v:x.v,s:S({f:x.f,fill,bd:1,al:x.al||(o.aligns&&o.aligns[ci])||'l',fmt:x.fmt,wrap:1})};
+      });
+      rows.push({h:Math.max(22,lines*16+6),cells});
+    });
+    if(o.foot)rows.push({h:26,cells:o.foot.map((v,ci)=>({v,s:S({f:'b',fill:'sum',bd:1,al:(o.aligns&&o.aligns[ci])||'l'})}))});
+    bk.add({name:o.name,cols:o.widths,rows,merges:['A1:'+last+'1','A2:'+last+'2'],freeze:4,filter:o.rows.length?'A4:'+last+(4+o.rows.length):'',landscape:o.landscape?1:0});
+  }
+  const clsLabel=c=>c?c.name+(c.subject?' – '+c.subject:''):'';
+  const whoLine=()=>'Giáo viên: '+((profile&&profile.name)||'')+' · Xuất lúc '+fmtFull(new Date());
+
+  /* ---- 1) Mã học sinh ---- */
+  async function exportCodes(){
+    const cls=curCls?tCls.filter(c=>c.code===curCls):tCls;
+    if(!cls.length||!rosterRows().length){say('msgT','Chưa có học sinh nào để xuất.');return}
+    say('msgT','Đang tải mã học sinh…',1);
+    try{await loadPlans(true)}catch(e){}
+    const bk=new XL.Book();let tot=0,miss=0;
+    cls.forEach(c=>{
+      const seen=new Set(),L=[];
+      rosterRows().filter(r=>r.classCode===c.code).forEach(r=>{if(seen.has(r.sid))return;seen.add(r.sid);L.push({sid:r.sid,name:r.name||'(chưa có tên)'})});
+      L.sort(byName);
+      const rows=L.map((s,i)=>{const code=pcodes[s.sid];tot++;if(!code)miss++;
+        return[i+1,s.name,c.name,c.subject||'',code?{v:code,f:'code'}:{v:'Chưa có mã',f:'i'},''];});
+      mkSheet(bk,{name:clsLabel(c),title:'DANH SÁCH MÃ HỌC SINH',
+        sub:'Lớp '+clsLabel(c)+' · '+whoLine()+'. Phụ huynh nhập mã của con ở mục "Theo dõi con" để xem tiến độ học tập.',
+        heads:['STT','Họ và tên học sinh','Lớp','Môn','Mã học sinh','Ghi chú'],widths:[6,32,10,18,18,24],aligns:['c','l','c','l','c','l'],
+        rows,foot:['','Tổng: '+L.length+' học sinh','','','','']});
+    });
+    saveXlsx(bk,'ma-hoc-sinh'+(curCls?'_'+fileSlug(clsLabel(cls[0])):'')+'.xlsx');
+    say('msgT','Đã xuất '+tot+' học sinh ra file Excel.'+(miss?' '+miss+' em chưa có mã (em cần mở lại app một lần).':''),1);
+  }
+
+  /* ---- 2) Bài nộp theo ngày + từng bài giao ---- */
+  const subDay=s=>iso(new Date(s.at));
+  const lateOf=(at,due)=>due?dayDiff(iso(new Date(at)),due):null;
+  const onTimeCell=(at,due)=>{const d=lateOf(at,due);return d===null?'—':d>0?{v:'Trễ '+d+' ngày',f:'red'}:{v:'Đúng hạn',f:'grn'}};
+  function exportSubs(){
+    const from=g('exFrom').value,to=g('exTo').value,ok=/^\d{4}-\d{2}-\d{2}$/;
+    if(!ok.test(from)||!ok.test(to)){say('msgT','Hãy chọn khoảng ngày cần xuất.');return}
+    if(from>to){say('msgT','"Từ ngày" phải trước hoặc bằng "Đến ngày".');return}
+    const inR=d=>d>=from&&d<=to,c0=tCls.find(c=>c.code===curCls);
+    const subs=tSubs.filter(s=>inCls(s)&&s.at&&inR(subDay(s))).sort((a,b)=>a.at-b.at);
+    const asg=tAsg.filter(a=>(!curCls||a.classCode===curCls)&&((a.at&&inR(iso(new Date(a.at))))||(a.ngay&&inR(a.ngay)))).sort((a,b)=>(a.ngay||'').localeCompare(b.ngay||'')||(a.at||0)-(b.at||0));
+    if(!subs.length&&!asg.length){say('msgT','Không có bài nộp hoặc bài giao nào trong khoảng ngày này.');return}
+    const bk=new XL.Book(),range=dm(parse(from))+(from===to?'':' – '+dm(parse(to)))+'/'+parse(to).getFullYear(),scope=c0?clsLabel(c0):'Tất cả các lớp';
+    const head='Khoảng ngày: '+range+' · '+scope+' · '+whoLine();
+
+    /* Sheet 1: từng bài nộp */
+    mkSheet(bk,{name:'Bài nộp theo ngày',title:'DANH SÁCH BÀI NỘP THEO NGÀY',sub:head,landscape:1,
+      heads:['STT','Ngày nộp','Giờ nộp','Họ và tên','Lớp · môn','Bài / nhiệm vụ','Hạn làm','Đúng hạn?','Số file','Trạng thái','Nhận xét của giáo viên','Ghi chú của học sinh'],
+      widths:[6,13,9,26,18,34,13,13,8,15,36,28],aligns:['c','c','c','l','l','l','c','c','c','c','l','l'],
+      rows:subs.map((s,i)=>{const d=new Date(s.at);return[i+1,{v:d,fmt:'date'},{v:d,fmt:'time'},s.name||'',(s.className||tLabel(s.classCode)||'')+(s.subject?' – '+s.subject:''),s.taskName||'',
+        s.taskDate?{v:parse(s.taskDate),fmt:'date'}:'—',onTimeCell(s.at,s.taskDate),+s.n||0,STL[s.status]||s.status||'',s.feedback||'',s.note||''];}),
+      foot:['','','','Tổng: '+subs.length+' bài nộp','','','','','','','','']});
+
+    /* Sheet 2: tổng hợp theo ngày */
+    const days=new Map();
+    subs.forEach(s=>{const k=subDay(s);let r=days.get(k);if(!r){r={n:0,st:new Set(),ok:0,redo:0,nw:0,late:0};days.set(k,r)}
+      r.n++;r.st.add(s.sid);if(s.status==='ok')r.ok++;else if(s.status==='redo')r.redo++;else r.nw++;if(lateOf(s.at,s.taskDate)>0)r.late++});
+    const dk=[...days.keys()].sort(),sum=f=>dk.reduce((a,k)=>a+f(days.get(k)),0);
+    mkSheet(bk,{name:'Tổng hợp theo ngày',title:'TỔNG HỢP BÀI NỘP THEO NGÀY',sub:head,
+      heads:['Ngày','Thứ','Số bài nộp','Số học sinh đã nộp','Đã xem – đạt','Cần làm lại','Chờ xem','Nộp trễ'],widths:[14,10,12,16,14,12,12,12],aligns:['c','c','c','c','c','c','c','c'],
+      rows:dk.map(k=>{const r=days.get(k),d=parse(k);return[{v:d,fmt:'date'},['CN','Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7'][d.getDay()],r.n,r.st.size,r.ok,r.redo,r.nw,r.late]}),
+      foot:['Cộng','',sum(r=>r.n),'',sum(r=>r.ok),sum(r=>r.redo),sum(r=>r.nw),sum(r=>r.late)]});
+
+    /* Các bài giao: ai nộp, lúc nào, ai chưa nộp */
+    const roster=rosterRows(),stuOf=code=>{const seen=new Set(),L=[];roster.filter(r=>r.classCode===code).forEach(r=>{if(seen.has(r.sid))return;seen.add(r.sid);L.push({sid:r.sid,name:r.name||'(chưa có tên)'})});return L.sort(byName)};
+    const subsOf=a=>tSubs.filter(s=>s.classCode===a.classCode&&(s.gid===a.id||(!s.gid&&s.taskName===a.ten)));
+    const info=asg.map(a=>{
+      const L=stuOf(a.classCode),ss=subsOf(a),first=new Map();
+      ss.forEach(s=>{const c=first.get(s.sid);if(!c||s.at<c.at)first.set(s.sid,s)});
+      return{a,L,ss,first,done:L.filter(x=>first.has(x.sid)).length,late:L.filter(x=>first.has(x.sid)&&lateOf(first.get(x.sid).at,a.ngay)>0).length};
+    });
+    if(info.length){
+      mkSheet(bk,{name:'Tổng quan bài giao',title:'TỔNG QUAN CÁC BÀI GIAO',sub:head+'. Chọn các bài có ngày giao hoặc hạn nằm trong khoảng ngày trên.',landscape:1,
+        heads:['STT','Bài giao','Lớp · môn','Ngày giao','Hạn làm','Sĩ số','Đã nộp','Chưa nộp','Nộp trễ','Tỉ lệ nộp (%)'],
+        widths:[6,40,20,13,13,9,10,10,10,13],aligns:['c','l','l','c','c','c','c','c','c','c'],
+        rows:info.map((x,i)=>[i+1,x.a.ten,tLabel(x.a.classCode),x.a.at?{v:new Date(x.a.at),fmt:'date'}:'—',x.a.ngay?{v:parse(x.a.ngay),fmt:'date'}:'—',x.L.length,x.done,{v:x.L.length-x.done,f:x.L.length-x.done?'red':undefined},x.late,x.L.length?Math.round(x.done/x.L.length*100):0])});
+      info.slice(0,12).forEach((x,i)=>{
+        mkSheet(bk,{name:(i+1)+'. '+x.a.ten,title:'BÀI GIAO: '+x.a.ten,
+          sub:'Lớp '+tLabel(x.a.classCode)+' · Hạn làm: '+(x.a.ngay?dm(parse(x.a.ngay))+'/'+parse(x.a.ngay).getFullYear():'—')+' · Đã nộp '+x.done+'/'+x.L.length+' học sinh · '+whoLine(),
+          heads:['STT','Họ và tên','Tình trạng','Ngày nộp','Giờ nộp','Đúng hạn?','Số lần nộp','Số file','Kết quả chấm','Nhận xét của giáo viên'],
+          widths:[6,30,13,13,9,13,10,8,16,40],aligns:['c','l','c','c','c','c','c','c','c','l'],
+          rows:x.L.map((st,j)=>{const f=x.first.get(st.sid);
+            if(!f)return[j+1,st.name,{v:'Chưa nộp',f:'red'},'','','','','','',''];
+            const d=new Date(f.at),mine=x.ss.filter(s=>s.sid===st.sid),last=mine.reduce((p,s)=>s.at>p.at?s:p,mine[0]);
+            return[j+1,st.name,{v:'Đã nộp',f:'grn'},{v:d,fmt:'date'},{v:d,fmt:'time'},onTimeCell(f.at,x.a.ngay),mine.length,mine.reduce((n,s)=>n+(+s.n||0),0),STL[last.status]||'',last.feedback||''];}),
+          foot:['','Đã nộp '+x.done+'/'+x.L.length,'','','','','','','','']});
+      });
+    }
+    saveXlsx(bk,'bai-nop_'+from+(from===to?'':'_den_'+to)+(c0?'_'+fileSlug(clsLabel(c0)):'')+'.xlsx');
+    say('msgT','Đã xuất file Excel: '+subs.length+' bài nộp'+(info.length?', '+info.length+' bài giao'+(info.length>12?' (12 bài đầu có trang riêng)':''):'')+'.',1);
+  }
+  g('tcExport').onclick=exportCodes;
+  g('exGo').onclick=exportSubs;
+  document.querySelectorAll('#exBox [data-ex]').forEach(b=>b.onclick=()=>{
+    const n=new Date(),k=b.dataset.ex;
+    g('exTo').value=iso(n);g('exFrom').value=k==='m'?iso(new Date(n.getFullYear(),n.getMonth(),1)):iso(addDays(n,+k===0?0:-(+k)));
+  });
   g('tcStuList').addEventListener('click',e=>{const b=e.target.closest('button[data-sid]');if(b){selStu=b.dataset.sid;drawStudents()}});
   g('tcDetail').addEventListener('click',async e=>{
     const b=e.target.closest('button[data-rm]');if(!b)return;
