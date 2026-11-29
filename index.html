@@ -3,6 +3,36 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffe9a8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1b1740" media="(prefers-color-scheme: dark)">
+<script>
+/* Cầu nối với ứng dụng Android (trên trình duyệt thường đoạn này không làm gì) */
+(function(){
+  var B=window.AndroidBridge;if(!B)return;
+  document.documentElement.classList.add('in-app');
+  try{ /* Thông báo: WebView không có Notification API nên chuyển sang thông báo của Android */
+    var N=function(t,o){try{B.notify(String(t||''),String((o&&o.body)||''))}catch(e){}};
+    Object.defineProperty(N,'permission',{get:function(){try{return B.notifPermission()}catch(e){return 'denied'}}});
+    N.requestPermission=function(cb){try{B.requestNotifPermission()}catch(e){}var r=N.permission;if(typeof cb==='function')cb(r);return Promise.resolve(r)};
+    Object.defineProperty(window,'Notification',{value:N,configurable:true,writable:true});
+  }catch(e){}
+  try{ /* Tải file: link blob + download không chạy trong WebView, chuyển sang lưu vào thư mục Tải xuống */
+    var oc=HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click=function(){
+      var a=this;
+      if(a.hasAttribute('download')&&/^blob:/.test(a.href)){
+        fetch(a.href).then(function(r){return r.blob()}).then(function(b){
+          var fr=new FileReader();
+          fr.onload=function(){B.saveFile(String(fr.result).split(',')[1]||'',a.getAttribute('download')||'file',b.type||'application/octet-stream')};
+          fr.readAsDataURL(b);
+        });
+        return;
+      }
+      return oc.call(a);
+    };
+  }catch(e){}
+})();
+</script>
 <title>StudyPlan – Kế hoạch tự học</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -137,6 +167,40 @@ button.tab{font:inherit;cursor:pointer}
 .fthumb button{position:absolute;top:-8px;right:-8px;border-radius:50%;background:var(--card);color:var(--ink);border:2px solid var(--ink)}
 button.fdl{min-height:36px;padding:4px 10px;font-size:.85rem;font-weight:500;max-width:100%;text-align:left;overflow-wrap:anywhere}
 .fnote{font-size:.8rem;color:var(--mut);margin:2px 0 0}
+
+/* ===== Tối ưu cho điện thoại ===== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior-y:none}
+body{-webkit-tap-highlight-color:transparent}
+button,.btn,.tab,summary,label[for]{touch-action:manipulation}
+button,.btn,.tab,summary{-webkit-user-select:none;user-select:none}
+button:active,.btn:active,.tab:active{transform:translateY(1px)}
+img{max-width:100%;height:auto}
+@media (max-width:820px){body{background-attachment:scroll}}
+@media (max-width:520px){
+  .wrap{padding:14px 12px 40px}
+  .panel{padding:14px;border-radius:12px;box-shadow:3px 3px 0 var(--ink)}
+  form{grid-template-columns:1fr}
+  button.ic{min-height:44px;min-width:44px}
+  .nav strong{flex-basis:100%}
+  .head{gap:12px}
+  .hero-row{gap:14px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== Chọn nhiều + thùng rác + nhận xét đỏ ===== */
+.subhead{display:flex;gap:10px;align-items:center}
+.subhead .subtitle{flex:1;min-width:0}
+.selcb,.bulk input[type=checkbox]{width:24px;height:24px;min-height:0;flex:none;accent-color:var(--bad)}
+button.trash{flex:none;min-height:44px;min-width:44px;padding:4px 8px;font-size:1.1rem;background:transparent;border-color:var(--bad);color:var(--bad)}
+.bulk{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.bulk label{display:flex;gap:8px;align-items:center;margin:0;min-height:44px;font-size:.95rem;color:var(--ink)}
+.bulk[hidden]{display:none}
+button.danger{background:var(--bad);border-color:var(--bad);color:var(--on)}
+button.danger:disabled{opacity:.45;cursor:not-allowed}
+.fbk,.fbk b,textarea[data-fb]{color:#d00000}
+.fbk{font-weight:600}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .fbk,:root:not([data-theme="light"]) .fbk b,:root:not([data-theme="light"]) textarea[data-fb]{color:#ff8a8a}}
+:root[data-theme="dark"] .fbk,:root[data-theme="dark"] .fbk b,:root[data-theme="dark"] textarea[data-fb]{color:#ff8a8a}
 </style>
 </head>
 <body>
@@ -260,7 +324,8 @@ button.fdl{min-height:36px;padding:4px 10px;font-size:.85rem;font-weight:500;max
   <section class="panel" id="tcSub">
     <h2>Bài nộp của học sinh</h2>
     <label for="tcFilter">Hiển thị</label>
-    <select id="tcFilter" style="max-width:240px"><option value="new">Chỉ bài chờ xem</option><option value="all">Tất cả bài nộp</option></select>
+    <select id="tcFilter" style="max-width:240px"><option value="new">Chỉ bài chờ xem</option><option value="ok">Đã xem – đạt</option><option value="all">Tất cả bài nộp</option></select>
+    <div id="tcBulk" class="bulk" hidden></div>
     <div id="tcInbox"></div>
   </section>
   <section class="panel" id="tcAsg" hidden>
@@ -690,6 +755,21 @@ try{
   }
   const chunkIdsOf=m=>Array.from({length:Math.min(+m.parts||1,20)},(_,k)=>m.id+'_'+k);
   const chunkIds=s=>Array.isArray(s.fl)?s.fl.flatMap(chunkIdsOf):(s.imgIds||[]);
+  /* Giáo viên bấm thùng rác → xóa file bài nộp (giữ lại nhận xét và trạng thái). Một lần nộp có thể gửi cho nhiều giáo viên và dùng chung các mảnh,
+     nên mỗi giáo viên chỉ gỡ tên mình khỏi teacherUids; mảnh chỉ bị xóa khi không còn ai cần. */
+  async function purgeSub(s,keep){
+    const ids=chunkIds(s).filter(i=>!(keep&&keep.has(i)));
+    const me=user.uid;
+    if(ids.length)await F.runTransaction(db,async tx=>{
+      const snaps=await Promise.all(ids.map(i=>tx.get(dref('imgs',i))));
+      snaps.forEach(d=>{
+        if(!d.exists())return;
+        const t=d.data().teacherUids,rest=Array.isArray(t)?t.filter(u=>u!==me):[];
+        if(rest.length)tx.update(d.ref,{teacherUids:rest});else tx.delete(d.ref);
+      });
+    });
+    await F.updateDoc(dref('subs',s.id),{fl:[],imgIds:[],purged:true});
+  }
   async function getFileBlob(m){
     const key=m.c+'/'+m.id;if(fileCache[key])return fileCache[key];
     const ds=await Promise.all(chunkIdsOf(m).map(i=>F.getDoc(dref(m.c,i))));
@@ -1111,8 +1191,9 @@ try{
       <div><span class="bd ${E(s.status)}">${E(STL[s.status]||s.status)}</span> <b>${E(s.taskName)}</b></div>
       <div class="sub" style="margin:2px 0">${fmt(s.at)} · ${+s.n||0} file${toLbl(s)}</div>
       ${fileBtns(s.fl)}
+      ${s.purged?'<div class="sub" style="margin:6px 0 0">🗑️ Giáo viên đã xóa file bài nộp để giải phóng dung lượng.</div>':''}
       ${s.note?`<div>Ghi chú: ${E(s.note)}</div>`:''}
-      ${s.feedback?`<div class="note" style="margin-top:8px"><b>Giáo viên nhận xét:</b> ${E(s.feedback)}</div>`:''}
+      ${s.feedback?`<div class="note fbk" style="margin-top:8px"><b>Giáo viên nhận xét:</b> ${E(s.feedback)}</div>`:''}
       ${(s.fbFiles&&s.fbFiles.length)?`<div class="sub" style="margin:8px 0 0">File giáo viên gửi kèm nhận xét:</div>${fileBtns(s.fbFiles)}`:''}
       ${s.status==='new'?'<div class="row"><button type="button" class="ghost" data-a="del">Xóa bài nộp</button></div>':''}</div>`).join('');
   }
@@ -1201,9 +1282,11 @@ try{
     return h+'</div>';
   }
   function subCard(s){
-    const o=openSet.has(s.id),dfs=draftFiles[s.id]||[];
+    const o=openSet.has(s.id),dfs=draftFiles[s.id]||[],cd=canDel(s);
     return `<div class="card2" data-id="${E(s.id)}">
-      <div><b>${E(s.name)}</b> <span class="bd ${E(s.status)}">${E(STL[s.status]||s.status)}</span> ${tChip(s.classCode)}</div>
+      <div class="subhead">${cd?`<input type="checkbox" class="selcb" data-sel="${E(s.id)}" ${selSet.has(s.id)?'checked':''} aria-label="Chọn bài nộp của ${E(s.name)}">`:''}
+        <div class="subtitle"><b>${E(s.name)}</b> <span class="bd ${E(s.status)}">${E(STL[s.status]||s.status)}</span> ${tChip(s.classCode)}</div>
+        ${cd?`<button type="button" class="trash" data-a="trash" aria-label="Xóa file bài nộp" title="Xóa file bài nộp">🗑️</button>`:''}</div>
       <div class="sub" style="margin:2px 0">${s.mon?`<span class="chip" style="--h:${hue(s.mon)}">${E(s.mon)}</span>`:''}${E(s.taskName)} · ${+s.n||0} file · ${fmt(s.at)}</div>
       ${s.note?`<div>Ghi chú: ${E(s.note)}</div>`:''}
       <div class="row"><button type="button" class="ghost" data-a="tog">${o?'Thu gọn':'Xem file và nhận xét'}</button></div>
@@ -1218,8 +1301,9 @@ try{
     </div>`;
   }
   const imgHtml=id=>{
+    const ps=tSubs.find(x=>x.id===id);if(ps&&ps.purged)return '<p class="empty">Bạn đã xóa file bài nộp này để giải phóng dung lượng.</p>';
     const L=imgCache[id]||[];if(!L.length)return '<p class="empty">Không tải được file.</p>';
-    return L.filter(x=>x.img).map(x=>`<img alt="${E(x.name||'Ảnh bài làm')}" src="${x.url}">`).join('')
+    return L.filter(x=>x.img).map(x=>`<img alt="${E(x.name||'Ảnh bài làm')}" src="${x.url}" loading="lazy" decoding="async">`).join('')
       +L.filter(x=>x.err).map(x=>`<p class="empty">Không tải được ${E(x.name)}.</p>`).join('')
       +fileBtns(L.filter(x=>x.meta).map(x=>x.meta));
   };
@@ -1241,11 +1325,32 @@ try{
     imgBusy.delete(s.id);
     const el=g('im-'+s.id);if(el)el.innerHTML=imgHtml(s.id);
   }
+  const selSet=new Set();
+  const canDel=x=>x.status==='ok'&&!x.purged&&chunkIds(x).length>0; /* chỉ bài đã xem – đạt mới được xóa file */
+  function visSubs(){const f=g('tcFilter').value;return tSubs.filter(x=>inCls(x)&&(f==='all'||(f==='ok'?x.status==='ok':x.status==='new')))}
+  async function deleteSubs(list){
+    list=list.filter(canDel);
+    if(!list.length){say('msgT','Chưa chọn bài nộp nào để xóa. Chỉ xóa được file của bài đã xem – đạt.');return}
+    if(!navigator.onLine){say('msgT','Đang không có mạng. Hãy kết nối mạng rồi thử lại.');return}
+    if(!confirm('Xóa ảnh/file của '+list.length+' bài nộp đã xem – đạt?'+'\nNhận xét và trạng thái vẫn được giữ. Không thể khôi phục file đã xóa.'))return;
+    const del=new Set(list.map(x=>x.id)),keep=new Set(tSubs.filter(x=>!del.has(x.id)&&canDel(x)).flatMap(chunkIds));
+    let ok=0,fail=0,last='';
+    for(const x of list){
+      say('msgT','Đang xóa '+(ok+fail+1)+'/'+list.length+'…',1);
+      try{await purgeSub(x,keep);x.purged=true;x.fl=[];x.imgIds=[];delete imgCache[x.id];selSet.delete(x.id);ok++}
+      catch(e){fail++;last=viErr(e)}
+    }
+    say('msgT',(ok?'Đã xóa file của '+ok+' bài nộp.':'')+(fail?' Chưa xóa được '+fail+' bài: '+last:''),fail?0:1);
+    drawInbox();
+  }
   function drawInbox(){
     const a=document.activeElement;
     if(a&&a.tagName==='TEXTAREA'&&g('tcInbox').contains(a)){pendingInbox=true;return}
     pendingInbox=false;
-    const f=g('tcFilter').value,L=tSubs.filter(s=>inCls(s)&&(f==='all'||s.status==='new'));
+    const L=visSubs();
+    const dl=L.filter(canDel),sl=dl.filter(x=>selSet.has(x.id)),bk=g('tcBulk');
+    if(!dl.length){bk.hidden=true;bk.innerHTML=''}
+    else{bk.hidden=false;bk.innerHTML=`<label><input type="checkbox" id="tcSelAll" ${sl.length===dl.length?'checked':''}> Chọn tất cả (${dl.length})</label><span class="sub" style="margin:0">Đã chọn ${sl.length}</span><button type="button" class="danger" id="tcBulkDel" ${sl.length?'':'disabled'}>🗑️ Xóa file đã chọn</button>`}
     g('tcInbox').innerHTML=L.length?L.map(subCard).join(''):'<p class="empty">Không có bài nộp nào.</p>';
     L.forEach(s=>{if(openSet.has(s.id))loadImgs(s)});
   }
@@ -1393,12 +1498,24 @@ try{
     const arr=draftFiles[id]=draftFiles[id]||[];
     await addFiles(list,arr,'msgT');drawInbox();
   });
+  g('tcBulk').addEventListener('change',e=>{
+    if(e.target.id!=='tcSelAll')return;
+    visSubs().filter(canDel).forEach(x=>{if(e.target.checked)selSet.add(x.id);else selSet.delete(x.id)});drawInbox();
+  });
+  g('tcBulk').addEventListener('click',e=>{
+    if(e.target.closest('#tcBulkDel'))deleteSubs(visSubs().filter(x=>canDel(x)&&selSet.has(x.id)));
+  });
+  g('tcInbox').addEventListener('change',e=>{
+    const c=e.target.closest('input[data-sel]');if(!c)return;
+    if(c.checked)selSet.add(c.dataset.sel);else selSet.delete(c.dataset.sel);drawInbox();
+  });
   g('tcInbox').addEventListener('click',async e=>{
     const x=e.target.closest('button[data-fbx]');
     if(x){const id=x.closest('.card2').dataset.id;(draftFiles[id]||[]).splice(+x.dataset.fbx,1);drawInbox();return}
     const b=e.target.closest('button[data-a]');if(!b)return;
     const id=b.closest('.card2').dataset.id,s=tSubs.find(x=>x.id===id);if(!s)return;
     if(b.dataset.a==='tog'){if(openSet.has(id))openSet.delete(id);else openSet.add(id);drawInbox();return}
+    if(b.dataset.a==='trash'){deleteSubs([s]);return}
     const ta=g('fb-'+id),text=ta?ta.value.trim().slice(0,500):'',df=draftFiles[id]||[];
     if(df.length&&!navigator.onLine){say('msgT','Đang không có mạng. Hãy kết nối mạng rồi gửi lại.');return}
     b.disabled=true;
@@ -1469,7 +1586,7 @@ try{
     const st=wkStats(kidPlan,pws);
     g('kidStat').textContent='Đã xong '+st.done+'/'+st.total+' việc ('+st.pct+'%) · Quá hạn: '+st.over;
     g('kidWeek').innerHTML=weekHtml(kidPlan,pws);
-    g('kidSubs').innerHTML=kidSubs.length?kidSubs.map(s=>`<div class="card2"><div><span class="bd ${E(s.status)}">${E(STL[s.status]||s.status)}</span> <b>${E(s.taskName)}</b></div><div class="sub" style="margin:2px 0">${fmt(s.at)} · ${+s.n||0} ảnh${toLbl(s)}</div>${s.feedback?`<div class="note" style="margin-top:8px"><b>Giáo viên nhận xét:</b> ${E(s.feedback)}</div>`:''}</div>`).join(''):'<p class="empty">Chưa có bài nộp.</p>';
+    g('kidSubs').innerHTML=kidSubs.length?kidSubs.map(s=>`<div class="card2"><div><span class="bd ${E(s.status)}">${E(STL[s.status]||s.status)}</span> <b>${E(s.taskName)}</b></div><div class="sub" style="margin:2px 0">${fmt(s.at)} · ${+s.n||0} ảnh${toLbl(s)}</div>${s.feedback?`<div class="note fbk" style="margin-top:8px"><b>Giáo viên nhận xét:</b> ${E(s.feedback)}</div>`:''}</div>`).join(''):'<p class="empty">Chưa có bài nộp.</p>';
   }
 
   /* ---------- chỉnh sửa tài khoản (HS, PH, GV) ---------- */
