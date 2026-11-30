@@ -34,6 +34,10 @@
 })();
 </script>
 <title>StudyPlan – Kế hoạch tự học</title>
+<!-- Thư viện hỗ trợ xem trực tiếp Word, Excel, PowerPoint -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/docx-preview@0.3.3/dist/docx-preview.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -230,6 +234,48 @@ button.linkbtn{background:none;border:0;color:var(--acc);text-decoration:underli
   .acct.auth{padding:18px 14px 14px;max-width:none}
   .exgrid{grid-template-columns:1fr}
 }
+
+/* ===== Cửa sổ xem trực tiếp file (Preview Modal + Zoom) ===== */
+.fmodal{position:fixed;inset:0;z-index:100;background:rgba(20,16,45,.78);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:10px}
+.fmodal[hidden]{display:none}
+.fmodal-box{background:var(--card);color:var(--ink);border:2px solid var(--ink);border-radius:16px;width:100%;max-width:1060px;height:90vh;display:flex;flex-direction:column;box-shadow:6px 6px 0 var(--ink);overflow:hidden}
+.fmodal-head{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:2px solid var(--line);background:var(--bg);flex-wrap:wrap}
+.fmodal-head b{flex:1 1 160px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:1rem}
+.pv-zoom-bar{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:2px solid var(--line);border-radius:99px;padding:3px 10px}
+.pv-zoom-bar button{min-height:30px;min-width:30px;padding:0 6px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:800;font-size:1rem;line-height:1}
+.pv-zoom-bar input[type="range"]{width:95px;min-height:0;padding:0;border:0;background:transparent;cursor:pointer;accent-color:var(--acc)}
+.pv-zoom-bar span{font-size:.82rem;font-weight:700;min-width:42px;text-align:right;font-variant-numeric:tabular-nums}
+.fmodal-body{flex:1;overflow:auto;padding:18px;background:#dfe3ea;position:relative;-webkit-overflow-scrolling:touch}
+.pv-stage{transform-origin:top left;margin:0 auto;transition:zoom .08s ease-out}
+.fmodal-body img{max-width:100%;height:auto;display:block;margin:0 auto;border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18)}
+.fmodal-body iframe{width:100%;height:100%;border:0;border-radius:8px;background:#fff}
+@media (max-width:520px){
+  .fmodal{padding:6px}
+  .fmodal-box{height:94vh;border-radius:12px}
+  .pv-zoom-bar input[type="range"]{width:70px}
+  .fmodal-body{padding:10px}
+}
+
+/* Định dạng nội dung Word chuẩn khổ giấy, Excel, PPTX, Code */
+.pv-doc-wrap{display:flex;justify-content:center;min-width:min-content}
+.pv-doc-wrap .docx-wrapper{background:transparent!important;padding:0!important}
+.pv-doc-wrap .docx-wrapper>section.docx{box-shadow:0 4px 16px rgba(0,0,0,.18)!important;margin-bottom:20px!important;background:#fff!important}
+.pv-xls-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.pv-xls-tabs button{min-height:34px;padding:4px 12px;font-size:.85rem}
+.pv-xls-wrap{overflow:auto;background:#fff;color:#111;border-radius:8px;border:1px solid #ccc}
+.pv-xls-wrap table{border-collapse:collapse;width:100%;font-size:.88rem}
+.pv-xls-wrap td,.pv-xls-wrap th{border:1px solid #ddd;padding:6px 10px;white-space:nowrap}
+.pv-xls-wrap tr:first-child td{background:#f3f0ff;font-weight:700}
+.pv-slide{background:#fff;color:#111;border:2px solid #ddd;border-radius:10px;padding:18px 20px;margin-bottom:14px;box-shadow:0 2px 6px rgba(0,0,0,.05)}
+.pv-slide-num{font-size:.78rem;font-weight:800;color:#5b3fd6;text-transform:uppercase;margin-bottom:6px}
+.pv-code{margin:0;padding:16px;background:#1e1e2e;color:#cdd6f4;border-radius:10px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88rem;line-height:1.5;overflow-x:auto;tab-size:4}
+
+/* Nhóm nút Xem + Tải xuống trên thẻ file */
+.fitem{display:inline-flex;align-items:center;border:2px solid var(--line);border-radius:10px;background:var(--bg);overflow:hidden;max-width:100%}
+.fitem button{border:0;border-radius:0;min-height:38px;padding:4px 10px;font-size:.85rem;background:transparent;color:var(--ink)}
+.fitem button:hover{background:var(--accbg)}
+.fitem button.fview{font-weight:600;display:inline-flex;align-items:center;gap:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:240px}
+.fitem button.fdl{border-left:1px solid var(--line);color:var(--acc);font-weight:700;flex:none}
 </style>
 </head>
 <body>
@@ -374,7 +420,7 @@ button.linkbtn{background:none;border:0;color:var(--acc);text-decoration:underli
       <div class="full"><label for="asgTen">Nội dung bài tập</label><input id="asgTen" maxlength="80" placeholder="Ví dụ: Làm bài tập Vật lí trang 45"></div>
       <div><label for="asgNgay">Hạn làm</label><input id="asgNgay" type="date"></div>
       <div><label for="asgPhut">Thời lượng (phút)</label><input id="asgPhut" type="number" min="5" max="240" step="5" value="30"></div>
-      <div class="full"><label for="asgFile">Đính kèm file cho học sinh (không bắt buộc, tối đa 10 file, mỗi file ≤ 2 MB)</label><input id="asgFile" type="file" accept="image/*,.jpg,.jpeg,.png,.gif,.webp,.bmp,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.rtf,.odt,.zip" multiple></div>
+      <div class="full"><label for="asgFile">Đính kèm file cho học sinh (không bắt buộc, tối đa 10 file, mỗi file ≤ 2 MB)</label><input id="asgFile" type="file" accept="image/*,.jpg,.jpeg,.png,.gif,.webp,.bmp,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.rtf,.odt,.zip,.py,.js,.ts,.html,.htm,.css,.java,.c,.cpp,.h,.cs,.php,.rb,.go,.rs,.sql,.json,.xml,.yaml,.yml,.sh,.bat,.md,.pas,.ino" multiple></div>
       <div class="full" id="asgPrev"></div>
       <div class="full"><button type="submit" id="asgGo">Giao bài</button></div>
     </form>
@@ -478,7 +524,7 @@ button.linkbtn{background:none;border:0;color:var(--acc);text-decoration:underli
     <div class="full"><label for="subTask">Việc đã làm</label><select id="subTask"></select></div>
     <div class="full"><label for="subToSel">Gửi cho</label><div id="subTo"></div></div>
     <div class="full"><label for="subNote">Ghi chú cho giáo viên (không bắt buộc)</label><input id="subNote" maxlength="200"></div>
-    <div class="full"><label for="subImg">File bài làm: ảnh, Word, PDF, Excel, PowerPoint… (tối đa 10 file, mỗi file ≤ 2 MB, ảnh tự được thu nhỏ)</label><input id="subImg" type="file" accept="image/*,.jpg,.jpeg,.png,.gif,.webp,.bmp,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.rtf,.odt,.zip" multiple></div>
+    <div class="full"><label for="subImg">File bài làm: ảnh, Word, PDF, Excel, PowerPoint… (tối đa 10 file, mỗi file ≤ 2 MB, ảnh tự được thu nhỏ)</label><input id="subImg" type="file" accept="image/*,.jpg,.jpeg,.png,.gif,.webp,.bmp,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.rtf,.odt,.zip,.py,.js,.ts,.html,.htm,.css,.java,.c,.cpp,.h,.cs,.php,.rb,.go,.rs,.sql,.json,.xml,.yaml,.yml,.sh,.bat,.md,.pas,.ino" multiple></div>
     <div class="full" id="subPrev"></div>
     <div class="full"><button type="submit" id="subGo">Gửi cho giáo viên</button></div>
   </form>
@@ -500,6 +546,24 @@ button.linkbtn{background:none;border:0;color:var(--acc);text-decoration:underli
 <div class="week" id="week"></div>
 
 </div>
+</div>
+
+<div id="fModal" class="fmodal" role="dialog" aria-modal="true" aria-labelledby="fModalTitle" hidden>
+  <div class="fmodal-box">
+    <div class="fmodal-head">
+      <b id="fModalTitle">Xem tài liệu</b>
+      <div class="pv-zoom-bar" id="pvZoomBar" hidden>
+        <button type="button" id="pvZoomOut" title="Thu nhỏ" aria-label="Thu nhỏ">−</button>
+        <input type="range" id="pvZoomRange" min="40" max="250" value="100" step="5" aria-label="Mức thu phóng">
+        <button type="button" id="pvZoomIn" title="Phóng to" aria-label="Phóng to">+</button>
+        <span id="pvZoomVal">100%</span>
+        <button type="button" id="pvZoomReset" style="border-radius:8px;width:auto;font-size:.75rem;padding:0 6px" title="Về 100%">100%</button>
+      </div>
+      <button type="button" id="fModalDl" style="min-height:38px;padding:6px 12px">⬇ Tải xuống</button>
+      <button type="button" class="ghost" id="fModalClose" style="min-height:38px;padding:6px 12px" aria-label="Đóng">✕ Đóng</button>
+    </div>
+    <div class="fmodal-body" id="fModalBody"></div>
+  </div>
 </div>
 
 <div id="timer" class="timer" role="timer" hidden>
@@ -748,14 +812,28 @@ try{
   const subjChip=s=>s?`<span class="chip" style="--h:${shue(s)}">${E(s)}</span>`:'';
   const toLbl=s=>s.className?' · '+E(s.className)+(s.subject?' – '+E(s.subject):''):'';
 
-  /* ---------- FILE ĐÍNH KÈM (ảnh, Word, PDF…) – lưu trong Firestore, cắt nhỏ từng mảnh ---------- */
-  const ACCEPT='image/*,.jpg,.jpeg,.png,.gif,.webp,.bmp,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.rtf,.odt,.zip';
-  const FEXT={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp',bmp:'image/bmp',pdf:'application/pdf',doc:'application/msword',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',xls:'application/vnd.ms-excel',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',ppt:'application/vnd.ms-powerpoint',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation',txt:'text/plain',csv:'text/csv',rtf:'application/rtf',odt:'application/vnd.oasis.opendocument.text',zip:'application/zip'};
+  /* ---------- FILE ĐÍNH KÈM (ảnh, Word, Excel, PPT, Code, PDF…) – Xem trực tiếp & Tải xuống ---------- */
+  const CODE_EXT=['py','js','ts','html','htm','css','java','c','cpp','h','cs','php','rb','go','rs','sql','json','xml','yaml','yml','sh','bat','md','pas','ino'];
+  const ACCEPT='image/*,.jpg,.jpeg,.png,.gif,.webp,.bmp,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.rtf,.odt,.zip,'+CODE_EXT.map(x=>'.'+x).join(',');
+  const FEXT={
+    jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp',bmp:'image/bmp',
+    pdf:'application/pdf',
+    doc:'application/msword',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    xls:'application/vnd.ms-excel',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    ppt:'application/vnd.ms-powerpoint',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+    txt:'text/plain',csv:'text/csv',rtf:'application/rtf',odt:'application/vnd.oasis.opendocument.text',zip:'application/zip'
+  };
+  CODE_EXT.forEach(x=>{if(!FEXT[x])FEXT[x]='text/plain'});
+
   const MAXF=10,MAXB=2*1024*1024,CHUNK=700000,MAXTOT=7000000;
   const extOf=n=>(String(n).split('.').pop()||'').toLowerCase();
   const isImgF=f=>/^image\//.test(f.type||'')||/^(jpe?g|png|gif|webp|bmp)$/.test(extOf(f.name));
   const fmtSize=b=>b>=1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB';
-  const FICON=n=>({pdf:'📕',doc:'📘',docx:'📘',odt:'📘',xls:'📗',xlsx:'📗',csv:'📗',ppt:'📙',pptx:'📙',zip:'🗜️',jpg:'🖼️',jpeg:'🖼️',png:'🖼️',gif:'🖼️',webp:'🖼️',bmp:'🖼️'}[extOf(n)]||'📄');
+  const FICON=n=>{
+    const e=extOf(n);
+    if(CODE_EXT.includes(e))return '💻';
+    return({pdf:'📕',doc:'📘',docx:'📘',odt:'📘',xls:'📗',xlsx:'📗',csv:'📗',ppt:'📙',pptx:'📙',zip:'🗜️',jpg:'🖼️',jpeg:'🖼️',png:'🖼️',gif:'🖼️',webp:'🖼️',bmp:'🖼️'}[e]||'📄');
+  };
   const readDataUrl=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(new Error('read'));r.readAsDataURL(f)});
   async function prepFile(file){
     const ext=extOf(file.name);
@@ -775,7 +853,7 @@ try{
     for(const f of list){
       if(arr.length>=MAXF){skipped.push('Chỉ gửi được tối đa '+MAXF+' file một lần.');break}
       try{arr.push(await prepFile(f))}
-      catch(err){const m=String((err&&err.message)||'');skipped.push(m.startsWith('big:')?'"'+m.slice(4)+'" nặng quá 2 MB.':m.startsWith('type:')?'"'+m.slice(5)+'" không thuộc loại file được hỗ trợ (ảnh, PDF, Word, Excel, PowerPoint, TXT, CSV, ZIP).':'Không đọc được "'+f.name+'".')}
+      catch(err){const m=String((err&&err.message)||'');skipped.push(m.startsWith('big:')?'"'+m.slice(4)+'" nặng quá 2 MB.':m.startsWith('type:')?'"'+m.slice(5)+'" không thuộc loại file được hỗ trợ.':'Không đọc được "'+f.name+'".')}
     }
     let tot=arr.reduce((s,x)=>s+x.data.length,0);
     while(tot>MAXTOT&&arr.length){tot-=arr.pop().data.length;skipped.push('Tổng dung lượng tối đa khoảng 5 MB, một số file chưa được thêm.')}
@@ -816,17 +894,164 @@ try{
     for(let j=0;j<bin.length;j++)u[j]=bin.charCodeAt(j);
     return fileCache[key]=new Blob([u],{type:m.type||'application/octet-stream'});
   }
-  const fileBtns=l=>(Array.isArray(l)&&l.length)?`<div class="fchips">${l.map(m=>`<button type="button" class="ghost fdl" data-fc="${E(m.c)}" data-fid="${E(m.id)}" data-fp="${+m.parts||1}" data-fn="${E(m.name)}" data-ft="${E(m.type)}">${FICON(m.name)} ${E(m.name)} <small>(${fmtSize(+m.size||0)})</small></button>`).join('')}</div>`:'';
-  document.addEventListener('click',async e=>{
-    const b=e.target.closest('button.fdl');if(!b||!user)return;
-    const m={c:b.dataset.fc,id:b.dataset.fid,parts:+b.dataset.fp,name:b.dataset.fn,type:b.dataset.ft};
-    if(m.c!=='imgs'&&m.c!=='afiles')return;
-    const old=b.innerHTML;b.disabled=true;b.textContent='Đang tải…';
+
+  /* Hiển thị 2 nút: [Tên file (xem trực tiếp)] và [⬇ Tải] */
+  const fileBtns=l=>(Array.isArray(l)&&l.length)?`<div class="fchips">${l.map(m=>{
+    const attrs=`data-fc="${E(m.c)}" data-fid="${E(m.id)}" data-fp="${+m.parts||1}" data-fn="${E(m.name)}" data-ft="${E(m.type)}"`;
+    return `<span class="fitem">
+      <button type="button" class="fview" ${attrs} title="Bấm để xem trực tiếp">${FICON(m.name)} <span>${E(m.name)}</span> <small>(${fmtSize(+m.size||0)})</small></button>
+      <button type="button" class="fdl" ${attrs} title="Tải file về máy" aria-label="Tải xuống ${E(m.name)}">⬇ Tải</button>
+    </span>`;
+  }).join('')}</div>`:'';
+
+  /* Hàm tải file xuống */
+  async function triggerDownload(m,btn){
+    const old=btn?btn.innerHTML:'';
+    if(btn){btn.disabled=true;btn.textContent='⏳…'}
     try{
       const url=URL.createObjectURL(await getFileBlob(m)),a=document.createElement('a');
-      a.href=url;a.download=m.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+      a.href=url;a.download=m.name;document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),30000);
     }catch(err){alert('Không tải được file. Hãy kiểm tra mạng hoặc quyền truy cập rồi thử lại.')}
-    b.innerHTML=old;b.disabled=false;
+    if(btn){btn.innerHTML=old;btn.disabled=false}
+  }
+
+  /* Logic cửa sổ Xem trực tiếp (Preview Modal + Zoom to/nhỏ chuẩn Word) */
+  let curModalFile=null,curModalUrl='',pvZoom=100;
+  function setPvZoom(val){
+    pvZoom=Math.min(250,Math.max(40,Math.round(val)));
+    g('pvZoomRange').value=pvZoom;
+    g('pvZoomVal').textContent=pvZoom+'%';
+    const st=g('fModalBody').querySelector('.pv-stage');
+    if(st){
+      const scale=pvZoom/100;
+      if('zoom' in st.style){st.style.zoom=scale;st.style.transform=''}
+      else{st.style.transform=`scale(${scale})`;st.style.width=(100/scale)+'%'}
+    }
+  }
+  g('pvZoomRange').addEventListener('input',e=>setPvZoom(+e.target.value));
+  g('pvZoomIn').onclick=()=>setPvZoom(pvZoom+10);
+  g('pvZoomOut').onclick=()=>setPvZoom(pvZoom-10);
+  g('pvZoomReset').onclick=()=>setPvZoom(100);
+  g('fModalBody').addEventListener('wheel',e=>{
+    if(e.ctrlKey&&!g('pvZoomBar').hidden){
+      e.preventDefault();
+      setPvZoom(pvZoom+(e.deltaY<0?10:-10));
+    }
+  },{passive:false});
+
+  function closePreview(){
+    g('fModal').hidden=true;g('fModalBody').innerHTML='';g('pvZoomBar').hidden=true;
+    if(curModalUrl){URL.revokeObjectURL(curModalUrl);curModalUrl=''}
+    curModalFile=null;
+  }
+  g('fModalClose').onclick=closePreview;
+  g('fModal').addEventListener('click',e=>{if(e.target===g('fModal'))closePreview()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!g('fModal').hidden)closePreview()});
+  g('fModalDl').onclick=()=>{if(curModalFile)triggerDownload(curModalFile,g('fModalDl'))};
+
+  async function openPreview(m){
+    curModalFile=m;
+    g('fModalTitle').textContent=m.name;
+    const body=g('fModalBody'),zbar=g('pvZoomBar');
+    zbar.hidden=true;
+    body.innerHTML='<p class="empty" style="text-align:center;padding:40px 0;color:#241a4d">⏳ Đang tải và dựng trang tài liệu…</p>';
+    g('fModal').hidden=false;
+    try{
+      const blob=await getFileBlob(m),ext=extOf(m.name);
+      if(curModalUrl){URL.revokeObjectURL(curModalUrl);curModalUrl=''}
+
+      /* 1. Hình ảnh (hỗ trợ Zoom) */
+      if(/^image\//.test(m.type||'')||/^(jpe?g|png|gif|webp|bmp)$/.test(ext)){
+        curModalUrl=URL.createObjectURL(blob);
+        body.innerHTML=`<div class="pv-stage"><img src="${curModalUrl}" alt="${E(m.name)}"></div>`;
+        zbar.hidden=false;setPvZoom(100);
+        return;
+      }
+      /* 2. PDF (trình duyệt tự có thanh zoom/trang chuẩn) */
+      if(ext==='pdf'||m.type==='application/pdf'){
+        curModalUrl=URL.createObjectURL(blob);
+        body.innerHTML=`<iframe src="${curModalUrl}" title="${E(m.name)}"></iframe>`;
+        return;
+      }
+      /* 3. Word (.docx) - Render chuẩn khổ giấy A4, font, bảng biểu y hệt Microsoft Word + Zoom */
+      if(ext==='docx'&&window.docx){
+        const buf=await blob.arrayBuffer();
+        body.innerHTML='<div class="pv-stage"><div class="pv-doc-wrap" id="pvDocHost"></div></div>';
+        await window.docx.renderAsync(buf,g('pvDocHost'),null,{
+          className:'docx',
+          inWrapper:true,
+          ignoreWidth:false,
+          ignoreHeight:false,
+          breakPages:true,
+          useBase64URL:true
+        });
+        zbar.hidden=false;
+        /* Tự động tính mức zoom vừa chiều ngang màn hình (đặc biệt tiện trên điện thoại) */
+        const sec=g('pvDocHost').querySelector('section.docx');
+        const pageW=sec?sec.offsetWidth:794;
+        const availW=body.clientWidth-24;
+        const fitZoom=pageW>availW?Math.max(45,Math.floor((availW/pageW)*100)):100;
+        setPvZoom(fitZoom);
+        return;
+      }
+      /* 4. Excel (.xlsx, .xls, .csv) - Hỗ trợ chuyển Sheet + Zoom */
+      if((ext==='xlsx'||ext==='xls'||ext==='csv')&&window.XLSX){
+        const buf=await blob.arrayBuffer();
+        const wb=XLSX.read(buf,{type:'array'});
+        const renderSheet=idx=>{
+          const sh=wb.Sheets[wb.SheetNames[idx]];
+          const sheetHtml=XLSX.utils.sheet_to_html(sh,{editable:false});
+          const tabs=wb.SheetNames.length>1?`<div class="pv-xls-tabs">${wb.SheetNames.map((n,i)=>`<button type="button" class="${i===idx?'':'ghost'}" data-sh="${i}">${E(n)}</button>`).join('')}</div>`:'';
+          body.innerHTML=tabs+`<div class="pv-stage"><div class="pv-xls-wrap">${sheetHtml}</div></div>`;
+          body.querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>renderSheet(+b.dataset.sh));
+          setPvZoom(pvZoom);
+        };
+        zbar.hidden=false;pvZoom=100;renderSheet(0);
+        return;
+      }
+      /* 5. PowerPoint (.pptx) - Hỗ trợ Zoom */
+      if(ext==='pptx'&&window.JSZip){
+        const zip=await JSZip.loadAsync(await blob.arrayBuffer());
+        const slideFiles=Object.keys(zip.files).filter(k=>/^ppt\/slides\/slide\d+\.xml$/.test(k))
+          .sort((a,b)=>parseInt(a.match(/\d+/)[0])-parseInt(b.match(/\d+/)[0]));
+        if(!slideFiles.length)throw new Error('empty');
+        let slideHtml='<div class="pv-stage"><div style="max-width:780px;margin:0 auto">';
+        for(let i=0;i<slideFiles.length;i++){
+          const xml=await zip.files[slideFiles[i]].async('text');
+          const doc=new DOMParser().parseFromString(xml,'application/xml');
+          const paras=[...doc.getElementsByTagName('a:p')].map(p=>[...p.getElementsByTagName('a:t')].map(t=>t.textContent).join('')).filter(s=>s.trim());
+          slideHtml+=`<div class="pv-slide"><div class="pv-slide-num">Slide ${i+1} / ${slideFiles.length}</div>${paras.length?paras.map(p=>`<p style="margin:6px 0">${E(p)}</p>`).join(''):'<p style="color:#888;margin:4px 0"><i>(Slide chỉ chứa hình ảnh hoặc biểu đồ)</i></p>'}</div>`;
+        }
+        body.innerHTML=slideHtml+'</div></div>';
+        zbar.hidden=false;setPvZoom(100);
+        return;
+      }
+      /* 6. File Code & Văn bản thuần (.py, .cpp, .html, .js, .txt...) - Hỗ trợ Zoom */
+      if(CODE_EXT.includes(ext)||ext==='txt'||m.type==='text/plain'){
+        const txt=await blob.text();
+        body.innerHTML=`<div class="pv-stage"><pre class="pv-code"><code>${E(txt)}</code></pre></div>`;
+        zbar.hidden=false;setPvZoom(100);
+        return;
+      }
+      /* Các định dạng cũ (.doc, .ppt, .zip...) */
+      body.innerHTML=`<div style="text-align:center;padding:40px 16px;background:#fff;border-radius:12px;max-width:480px;margin:20px auto">
+        <p style="font-size:2.5rem;margin:0 0 10px">${FICON(m.name)}</p>
+        <p><b>${E(m.name)}</b></p>
+        <p class="sub">Định dạng <b>.${E(ext)}</b> chưa hỗ trợ xem trực tiếp trên trình duyệt.<br>Hãy bấm nút <b>⬇ Tải xuống</b> ở góc trên để mở bằng ứng dụng trên máy nhé!</p>
+      </div>`;
+    }catch(err){
+      body.innerHTML=`<p class="empty" style="text-align:center;padding:40px 16px;color:var(--bad);background:#fff;border-radius:12px;max-width:480px;margin:20px auto">Không thể mở xem trước file này. Hãy bấm nút <b>⬇ Tải xuống</b> ở góc trên để tải về máy.</p>`;
+    }
+  }
+
+  /* Sự kiện bấm Xem trực tiếp hoặc Tải xuống */
+  document.addEventListener('click',async e=>{
+    const b=e.target.closest('button.fview, button.fdl');if(!b||!user)return;
+    const m={c:b.dataset.fc,id:b.dataset.fid,parts:+b.dataset.fp,name:b.dataset.fn,type:b.dataset.ft};
+    if(m.c!=='imgs'&&m.c!=='afiles')return;
+    if(b.classList.contains('fview'))openPreview(m);
+    else triggerDownload(m,b);
   });
 
   /* ---------- trạng thái ---------- */
